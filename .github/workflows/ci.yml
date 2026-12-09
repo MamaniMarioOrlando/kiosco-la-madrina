@@ -32,8 +32,9 @@ jobs:
       e2e: ${{ steps.filter.outputs.e2e }}
     steps:
       - uses: actions/checkout@v7
-      # Fijada por hash de commit (v4.0.3), no por etiqueta: una etiqueta se puede mover a otro código.
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
+      # Fijada por hash de commit, no por etiqueta: una etiqueta se puede mover a otro código.
+      # Dependabot lee la versión del comentario y actualiza los dos juntos.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           # Cambiar este archivo prueba todo: es la forma de verificar el propio CI.
