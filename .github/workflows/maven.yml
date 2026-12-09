@@ -20,8 +20,9 @@ jobs:
         cache: maven
         
     # verify = package + reporte de cobertura + piso mínimo (JaCoCo, ver pom.xml).
+    # Con el wrapper: la versión de Maven es la del repo, no la que traiga la máquina del CI.
     - name: Build, test and check coverage
-      run: mvn -B verify --file pom.xml
+      run: ./mvnw -B verify
 
     # El reporte HTML queda descargable desde la página de la corrida (Summary → Artifacts), también si
     # falla el piso de cobertura: ahí se ve qué líneas quedaron sin tests. (Si fallan los tests, no hay
@@ -33,3 +34,8 @@ jobs:
         name: coverage-report
         path: target/site/jacoco/
         retention-days: 7
+
+    # Construye la imagen que despliega Railway (sin publicarla). Sin este paso, un cambio que rompe el
+    # Dockerfile o su imagen base pasaba el CI en verde y recién fallaba en el deploy.
+    - name: Build Docker image
+      run: docker build --tag kiosco-backend:ci .

@@ -5,6 +5,10 @@
 # Las actualizaciones menores y de parche se agrupan en un solo PR por ecosistema: menos ruido. Las
 # mayores llegan de a una, porque pueden traer cambios incompatibles y hay que leerlas.
 # Las de seguridad no esperan al lunes: Dependabot las abre apenas se publica el aviso.
+#
+# La plataforma no cambia por un PR automático: Java 21, Spring Boot 3 y Node 24 son decisiones del
+# proyecto. Sus versiones mayores (Spring Boot 4, Java 25, @types/node 26...) se ignoran acá y se
+# planifican como una migración propia, con su rama y sus pruebas.
 version: 2
 
 updates:
@@ -21,6 +25,12 @@ updates:
     groups:
       maven-minor-and-patch:
         update-types: [ "minor", "patch" ]
+    ignore:
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: [ "version-update:semver-major" ]
+      # springdoc 3 requiere Spring Boot 4.
+      - dependency-name: "org.springdoc:*"
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: "npm"
     directory: "/frontend"
@@ -38,6 +48,10 @@ updates:
         patterns: [ "next", "eslint-config-next", "@next/*" ]
       npm-minor-and-patch:
         update-types: [ "minor", "patch" ]
+    ignore:
+      # Los tipos de Node tienen que coincidir con la versión que corre (24, ver los workflows).
+      - dependency-name: "@types/node"
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -52,7 +66,8 @@ updates:
       github-actions:
         patterns: [ "*" ]
 
-  # Las imágenes base del Dockerfile (Maven para compilar, Temurin JRE para correr).
+  # Las imágenes base del Dockerfile (Temurin JDK para compilar, JRE para correr). El número de la
+  # etiqueta es la versión de Java: 21 es LTS y es la que prueban el CI y los tests.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -63,3 +78,6 @@ updates:
     commit-message:
       prefix: "build"
       include: "scope"
+    ignore:
+      - dependency-name: "eclipse-temurin"
+        update-types: [ "version-update:semver-major" ]
