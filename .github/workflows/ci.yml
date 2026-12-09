@@ -1,0 +1,94 @@
+name: CI
+
+# Corre en CADA pull request y en cada push a main, sin filtros de carpetas: así el check "CI result"
+# siempre existe y puede ser obligatorio en la protección de main. Qué partes se prueban lo decide el
+# job "changes" según los archivos tocados; las que no aplican quedan saltadas (skipped), no pendientes.
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+# Dos commits seguidos al mismo PR: se cancela la corrida vieja, solo importa la última.
+# En main no se cancela: cada merge se prueba completo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Mínimo privilegio: los workflows llamados heredan estos permisos y no pueden pedir más.
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # en un PR, la lista de archivos se pide a la API de GitHub
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      e2e: ${{ steps.filter.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v7
+      # Fijada por hash de commit (v4.0.3), no por etiqueta: una etiqueta se puede mover a otro código.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
+        id: filter
+        with:
+          # Cambiar este archivo prueba todo: es la forma de verificar el propio CI.
+          filters: |
+            backend:
+              - "src/**"
+              - "pom.xml"
+              - ".mvn/**"
+              - "mvnw"
+              - "Dockerfile"
+              - ".dockerignore"
+              - ".github/workflows/maven.yml"
+              - ".github/workflows/ci.yml"
+            frontend:
+              - "frontend/**"
+              - ".github/workflows/frontend.yml"
+              - ".github/workflows/ci.yml"
+            e2e:
+              # El recorrido login → venta → historial cruza frontend y backend. Los tests de Java
+              # (src/test) y la documentación no cambian la app.
+              - "frontend/**"
+              - "src/main/**"
+              - "pom.xml"
+              - ".github/workflows/e2e.yml"
+              - ".github/workflows/ci.yml"
+
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/maven.yml
+
+  frontend:
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend.yml
+
+  e2e:
+    name: E2E
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    uses: ./.github/workflows/e2e.yml
+
+  # El portero: el único check obligatorio en main. Corre siempre (always) y falla si alguna parte
+  # falló o se canceló. Una parte saltada porque el PR no la toca cuenta como aprobada.
+  result:
+    name: CI result
+    if: always()
+    needs: [ changes, backend, frontend, e2e ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "changes=${{ needs.changes.result }} backend=${{ needs.backend.result }}"
+          echo "frontend=${{ needs.frontend.result }} e2e=${{ needs.e2e.result }}"
+          exit 1

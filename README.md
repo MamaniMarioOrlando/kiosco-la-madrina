@@ -1,6 +1,6 @@
 # Kiosco La Madrina
 
-[![Java CI](https://github.com/MamaniMarioOrlando/kiosco-la-madrina/actions/workflows/maven.yml/badge.svg)](https://github.com/MamaniMarioOrlando/kiosco-la-madrina/actions/workflows/maven.yml)
+[![CI](https://github.com/MamaniMarioOrlando/kiosco-la-madrina/actions/workflows/ci.yml/badge.svg)](https://github.com/MamaniMarioOrlando/kiosco-la-madrina/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot 3.4](https://img.shields.io/badge/Spring%20Boot-3.4-6DB33F)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
@@ -77,7 +77,7 @@ consistent and snapshots the unit price).
 | **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Axios, Sonner |
 | **Database** | PostgreSQL 16 (local) / 17 (Neon) |
 | **Testing** | JUnit 5, Mockito, MockMvc, Testcontainers, Vitest, Playwright |
-| **CI/CD** | GitHub Actions on every pull request; Vercel and Railway deploy `main` |
+| **CI/CD** | GitHub Actions on every pull request, required to pass before merging; Vercel and Railway deploy `main` |
 
 ## Testing
 
@@ -115,6 +115,10 @@ cd frontend
 npx playwright install chromium                               # once
 npm run e2e
 ```
+
+In CI, one workflow (`ci.yml`) runs on every pull request and only tests the parts a change touches:
+backend, frontend, end-to-end, or none for documentation. Its final `CI result` check passes only if
+nothing failed, and `main` requires it before a pull request can be merged.
 
 ## Running locally
 

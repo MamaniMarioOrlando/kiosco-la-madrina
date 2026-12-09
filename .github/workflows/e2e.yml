@@ -1,29 +1,9 @@
 name: E2E
 
-# El recorrido login → venta → historial cruza frontend Y backend: un cambio en cualquiera de los dos
-# puede romperlo. No corre por tests de Java (src/test) ni por documentación: no cambian la app.
+# Lo llama ci.yml cuando el cambio puede afectar el recorrido login → venta → historial, que cruza
+# frontend y backend. La concurrencia y los permisos los define ci.yml.
 on:
-  push:
-    branches: [ "main" ]
-    paths:
-      - "frontend/**"
-      - "src/main/**"
-      - "pom.xml"
-      - ".github/workflows/e2e.yml"
-  pull_request:
-    branches: [ "main" ]
-    paths:
-      - "frontend/**"
-      - "src/main/**"
-      - "pom.xml"
-      - ".github/workflows/e2e.yml"
-
-concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  contents: read
+  workflow_call:
 
 jobs:
   e2e:

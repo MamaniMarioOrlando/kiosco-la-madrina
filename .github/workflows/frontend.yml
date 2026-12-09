@@ -1,27 +1,9 @@
 name: Frontend CI
 
-# Solo corre cuando cambia el frontend (o este mismo archivo): un PR que toca únicamente Java
-# no gasta minutos de CI compilando Next.js.
+# Lo llama ci.yml cuando cambia el frontend: un PR que toca únicamente Java no gasta minutos de CI
+# compilando Next.js. La concurrencia y los permisos los define ci.yml.
 on:
-  push:
-    branches: [ "main" ]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/frontend.yml"
-  pull_request:
-    branches: [ "main" ]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/frontend.yml"
-
-# Si se suben dos commits seguidos al mismo PR, se cancela la corrida vieja: solo importa la última.
-concurrency:
-  group: frontend-${{ github.ref }}
-  cancel-in-progress: true
-
-# Mínimo privilegio: el workflow solo necesita leer el código.
-permissions:
-  contents: read
+  workflow_call:
 
 jobs:
   build:
