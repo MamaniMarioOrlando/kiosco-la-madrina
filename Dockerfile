@@ -6,7 +6,7 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # Run stage
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 # Usuario sin privilegios: si alguien llegara a ejecutar código en el backend, no sería root dentro del
 # contenedor (no podría instalar paquetes, tocar archivos del sistema ni aprovechar fallas del runtime).
