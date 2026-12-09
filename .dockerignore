@@ -2,4 +2,6 @@
 # .git, y sobre todo .env con secretos locales) nunca sale de la máquina, aunque alguien escriba COPY . .
 *
 !pom.xml
+!mvnw
+!.mvn/
 !src/

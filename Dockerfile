@@ -1,9 +1,12 @@
 # Build stage
-FROM maven:3.9.6-eclipse-temurin-21 AS build
+# JDK de Temurin + el Maven wrapper del repo: la misma versión de Maven que en local y en el CI
+# (.mvn/wrapper/maven-wrapper.properties), y la misma familia de imagen que la etapa de ejecución.
+FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /app
-COPY pom.xml .
+COPY mvnw pom.xml ./
+COPY .mvn ./.mvn
 COPY src ./src
-RUN mvn clean package -DskipTests
+RUN ./mvnw -B -q clean package -DskipTests
 
 # Run stage
 FROM eclipse-temurin:21-jre-jammy
