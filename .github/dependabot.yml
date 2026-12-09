@@ -1,0 +1,65 @@
+# Dependabot abre pull requests cuando sale una versión nueva de algo que usamos. Cada PR pasa por el
+# mismo CI que cualquier otro (CI result es obligatorio en main), así que una actualización que rompe
+# algo no se puede mergear.
+#
+# Las actualizaciones menores y de parche se agrupan en un solo PR por ecosistema: menos ruido. Las
+# mayores llegan de a una, porque pueden traer cambios incompatibles y hay que leerlas.
+# Las de seguridad no esperan al lunes: Dependabot las abre apenas se publica el aviso.
+version: 2
+
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Argentina/Buenos_Aires"
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    groups:
+      maven-minor-and-patch:
+        update-types: [ "minor", "patch" ]
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Argentina/Buenos_Aires"
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    groups:
+      # next y eslint-config-next se publican juntos y tienen que tener la misma versión.
+      nextjs:
+        patterns: [ "next", "eslint-config-next", "@next/*" ]
+      npm-minor-and-patch:
+        update-types: [ "minor", "patch" ]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Argentina/Buenos_Aires"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns: [ "*" ]
+
+  # Las imágenes base del Dockerfile (Maven para compilar, Temurin JRE para correr).
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Argentina/Buenos_Aires"
+    commit-message:
+      prefix: "build"
+      include: "scope"

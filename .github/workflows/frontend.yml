@@ -28,6 +28,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Falla si una dependencia que llega a producción tiene un aviso de seguridad alto o crítico.
+      # Las de desarrollo (shadcn, eslint, vitest...) no se instalan en Vercel; de esas avisa Dependabot.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Lint
         run: npm run lint
 
