@@ -39,7 +39,20 @@
 		<tomcat.version>10.1.59</tomcat.version>
 		<jackson-bom.version>2.21.7</jackson-bom.version>
 		<commons-lang3.version>3.18.0</commons-lang3.version>
+		<postgresql.version>42.7.15</postgresql.version>
+		<log4j2.version>2.25.6</log4j2.version>
 	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<!-- Spring Boot no maneja esta versión: llega con Testcontainers (solo tests). Se fija acá para tener el
+			     parche de seguridad. Se borra cuando Testcontainers traiga una versión corregida. -->
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-compress</artifactId>
+				<version>1.28.0</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
