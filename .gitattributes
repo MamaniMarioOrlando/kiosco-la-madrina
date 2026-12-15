@@ -1,2 +1,5 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+# Dependabot regenerates the Maven wrapper with CRLF and ignores this file:
+# keep mvnw.cmd byte-for-byte (CRLF in the repository) so its updates add no noise.
+/mvnw.cmd -text
