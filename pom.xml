@@ -99,11 +99,13 @@
 			<version>8.10.1</version>
 		</dependency>
 
-		<!-- Lector automatico de archivos .env para Desarrollo Local -->
+		<!-- Lector automatico de archivos .env para Desarrollo Local. Desde la 5.x hay un módulo por versión de
+		     Spring Boot: este es el de Boot 3 (el artefacto spring-dotenv quedó para Spring sin Boot y no lee el
+		     .env en esta app). Al migrar a Spring Boot 4 se cambia por springboot4-dotenv. -->
 		<dependency>
 			<groupId>me.paulschwarz</groupId>
-			<artifactId>spring-dotenv</artifactId>
-			<version>4.0.0</version>
+			<artifactId>springboot3-dotenv</artifactId>
+			<version>5.1.0</version>
 		</dependency>
 
 		<dependency>
