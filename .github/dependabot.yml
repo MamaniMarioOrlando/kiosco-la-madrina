@@ -52,6 +52,13 @@ updates:
       # Los tipos de Node tienen que coincidir con la versión que corre (24, ver los workflows).
       - dependency-name: "@types/node"
         update-types: [ "version-update:semver-major" ]
+      # TypeScript 7 rompió el CI (#64). Se sube a mano cuando Next.js lo soporte.
+      - dependency-name: "typescript"
+        update-types: [ "version-update:semver-major" ]
+      # ESLint 10 (#63): eslint-plugin-react, jsx-a11y e import (los trae eslint-config-next) solo aceptan
+      # hasta ESLint 9. Se sube a mano cuando eslint-config-next lo soporte.
+      - dependency-name: "eslint"
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: "github-actions"
     directory: "/"
