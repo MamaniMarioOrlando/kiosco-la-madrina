@@ -1,12 +1,12 @@
 package devMario.example.kioscoLaMadrina.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import devMario.example.kioscoLaMadrina.dto.ErrorResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

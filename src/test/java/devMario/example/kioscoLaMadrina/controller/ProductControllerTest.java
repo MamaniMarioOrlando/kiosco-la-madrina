@@ -8,8 +8,8 @@ import devMario.example.kioscoLaMadrina.security.SecurityErrorResponder;
 import devMario.example.kioscoLaMadrina.security.ratelimit.RateLimitConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -21,8 +21,11 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(controllers = ProductController.class, excludeAutoConfiguration = { SecurityAutoConfiguration.class })
-// El filtro de rate limiting (capa web) necesita sus políticas y el formato JSON de errores.
+// Prueba el controller (validaciones y JSON), sin la cadena de filtros: la seguridad de estas rutas se prueba
+// en ProductControllerSecurityTest. addFilters = false no depende de cómo Spring Boot arma la seguridad por dentro.
+@WebMvcTest(controllers = ProductController.class)
+@AutoConfigureMockMvc(addFilters = false)
+// El filtro de rate limiting (capa web) igual se crea: necesita sus políticas y el formato JSON de errores.
 @Import({RateLimitConfig.class, SecurityErrorResponder.class})
 public class ProductControllerTest {
 
@@ -40,7 +43,7 @@ public class ProductControllerTest {
 
     // PATRÓN PROFESIONAL: ObjectMapper convierte DTOs a JSON
     @Autowired
-    private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+    private tools.jackson.databind.ObjectMapper objectMapper;
 
     @Test
     void testGetAllProducts_ReturnsListAndHttp200() throws Exception {

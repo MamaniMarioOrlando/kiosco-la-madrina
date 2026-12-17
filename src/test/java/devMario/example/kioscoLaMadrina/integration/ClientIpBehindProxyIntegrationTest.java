@@ -4,20 +4,15 @@ import com.jayway.jsonpath.JsonPath;
 import devMario.example.kioscoLaMadrina.config.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * En producción las conexiones llegan a través del proxy de Railway, que informa la IP del cliente en
@@ -25,13 +20,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * El test se conecta desde 127.0.0.1, una dirección interna que Tomcat trata como proxy de confianza.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 @ActiveProfiles("test")
 class ClientIpBehindProxyIntegrationTest extends AbstractIntegrationTest {
 
     private static final String EMPLOYEE_PASSWORD = "EmployeePass123";
 
     @Autowired
-    private TestRestTemplate rest;
+    private RestTestClient rest;
 
     @Test
     void clientsBehindTheProxyAreLimitedSeparately() {
@@ -39,8 +35,7 @@ class ClientIpBehindProxyIntegrationTest extends AbstractIntegrationTest {
         failFiveTimes(username, "203.0.113.10");
 
         // Otro cliente detrás del mismo proxy no hereda el bloqueo.
-        assertThat(login(username, "incorrecta", "203.0.113.20").getStatusCode())
-                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        login(username, "incorrecta", "203.0.113.20").expectStatus().isUnauthorized();
     }
 
     @Test
@@ -51,38 +46,40 @@ class ClientIpBehindProxyIntegrationTest extends AbstractIntegrationTest {
             login(username, "incorrecta", "1.1.1." + i + ", 198.51.100.7");
         }
 
-        assertThat(login(username, "incorrecta", "9.9.9.9, 198.51.100.7").getStatusCode())
-                .isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        login(username, "incorrecta", "9.9.9.9, 198.51.100.7").expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
     }
 
     private void failFiveTimes(String username, String forwardedFor) {
         for (int i = 0; i < 5; i++) {
-            assertThat(login(username, "incorrecta", forwardedFor).getStatusCode())
-                    .isEqualTo(HttpStatus.UNAUTHORIZED);
+            login(username, "incorrecta", forwardedFor).expectStatus().isUnauthorized();
         }
-        assertThat(login(username, "incorrecta", forwardedFor).getStatusCode())
-                .isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        login(username, "incorrecta", forwardedFor).expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
     }
 
     private String createEmployee() {
-        String adminToken = JsonPath.read(login("admin", "AdminPass123!", "203.0.113.99").getBody(), "$.token");
+        String adminBody = login("admin", "AdminPass123!", "203.0.113.99")
+                .expectStatus().isOk()
+                .expectBody(String.class)
+                .returnResult()
+                .getResponseBody();
+        String adminToken = JsonPath.read(adminBody, "$.token");
         String username = "emp_" + UUID.randomUUID().toString().substring(0, 8);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(adminToken);
-        Map<String, String> body = Map.of("username", username, "email", username + "@kiosco.test",
-                "password", EMPLOYEE_PASSWORD, "role", "EMPLOYEE");
-        assertThat(rest.exchange("/api/users", HttpMethod.POST, new HttpEntity<>(body, headers), String.class)
-                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        rest.post().uri("/api/users")
+                .headers(headers -> headers.setBearerAuth(adminToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("username", username, "email", username + "@kiosco.test",
+                        "password", EMPLOYEE_PASSWORD, "role", "EMPLOYEE"))
+                .exchange()
+                .expectStatus().isCreated();
         return username;
     }
 
-    private ResponseEntity<String> login(String username, String password, String forwardedFor) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.set("X-Forwarded-For", forwardedFor);
-        return rest.postForEntity("/api/auth/signin",
-                new HttpEntity<>(Map.of("username", username, "password", password), headers), String.class);
+    private RestTestClient.ResponseSpec login(String username, String password, String forwardedFor) {
+        return rest.post().uri("/api/auth/signin")
+                .header("X-Forwarded-For", forwardedFor)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("username", username, "password", password))
+                .exchange();
     }
 }

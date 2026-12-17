@@ -1,7 +1,5 @@
 package devMario.example.kioscoLaMadrina.security.ratelimit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.jayway.jsonpath.JsonPath;
 import devMario.example.kioscoLaMadrina.security.RateLimitingFilter;
 import devMario.example.kioscoLaMadrina.security.SecurityErrorResponder;
@@ -10,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 
@@ -20,7 +19,7 @@ class RateLimitingFilterTest {
 
     private final RateLimitingFilter filter = new RateLimitingFilter(
             new BucketRegistry(Bandwidth.builder().capacity(2).refillGreedy(2, Duration.ofMinutes(1)).build(), 1_000),
-            new SecurityErrorResponder(new ObjectMapper().registerModule(new JavaTimeModule())));
+            new SecurityErrorResponder(new ObjectMapper()));
 
     @Test
     void blocksAnIpThatExceedsTheLimit_WithoutAffectingOthers() throws Exception {
