@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.5.16</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>devMario.example</groupId>
@@ -33,26 +33,7 @@
 		<surefire.runOrder>random</surefire.runOrder>
 		<java.version>21</java.version>
 		<jjwt.version>0.13.0</jjwt.version>
-		<!-- Parches de seguridad que Spring Boot 3.5 ya no publica (su soporte gratuito terminó). Sobrescriben la
-		     versión que elige Spring Boot, dentro de la misma línea (mismos cambios de API: ninguno). Dependabot no
-		     las actualiza: son dependencias transitivas. Se borran al migrar a Spring Boot 4. -->
-		<tomcat.version>10.1.59</tomcat.version>
-		<jackson-bom.version>2.21.7</jackson-bom.version>
-		<commons-lang3.version>3.18.0</commons-lang3.version>
-		<postgresql.version>42.7.15</postgresql.version>
-		<log4j2.version>2.25.6</log4j2.version>
 	</properties>
-	<dependencyManagement>
-		<dependencies>
-			<!-- Spring Boot no maneja esta versión: llega con Testcontainers (solo tests). Se fija acá para tener el
-			     parche de seguridad. Se borra cuando Testcontainers traiga una versión corregida. -->
-			<dependency>
-				<groupId>org.apache.commons</groupId>
-				<artifactId>commons-compress</artifactId>
-				<version>1.28.0</version>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -68,7 +49,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
 		<dependency>
@@ -77,10 +58,12 @@
 			<scope>runtime</scope>
 		</dependency>
 		
-		<!-- Control Manual de Base de Datos -->
+		<!-- Control Manual de Base de Datos. Desde Spring Boot 4 Flyway necesita su starter: flyway-core solo no
+		     se autoconfigura, y en producción (tablas ya creadas) la app arrancaría sin aplicar migraciones nuevas.
+		     Lo vigila FlywayMigrationsIntegrationTest. -->
 		<dependency>
-			<groupId>org.flywaydb</groupId>
-			<artifactId>flyway-core</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.flywaydb</groupId>
@@ -100,11 +83,11 @@
 		</dependency>
 
 		<!-- Lector automatico de archivos .env para Desarrollo Local. Desde la 5.x hay un módulo por versión de
-		     Spring Boot: este es el de Boot 3 (el artefacto spring-dotenv quedó para Spring sin Boot y no lee el
-		     .env en esta app). Al migrar a Spring Boot 4 se cambia por springboot4-dotenv. -->
+		     Spring Boot: este es el de Boot 4 (el artefacto spring-dotenv quedó para Spring sin Boot y no lee el
+		     .env en esta app). Ningún test lo cubre: al actualizarlo, arrancar la app en local con el .env. -->
 		<dependency>
 			<groupId>me.paulschwarz</groupId>
-			<artifactId>springboot3-dotenv</artifactId>
+			<artifactId>springboot4-dotenv</artifactId>
 			<version>5.1.0</version>
 		</dependency>
 
@@ -114,14 +97,27 @@
 			<optional>true</optional>
 		</dependency>
 
+		<!-- Desde Spring Boot 4 cada módulo trae su starter de test (@WebMvcTest, @DataJpaTest, seguridad).
+		     Todos incluyen spring-boot-starter-test (JUnit, AssertJ, Mockito). -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-test</artifactId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.springframework.security</groupId>
-			<artifactId>spring-security-test</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- RestTestClient: pedidos HTTP reales contra el servidor de test (reemplaza a TestRestTemplate). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-resttestclient</artifactId>
 			<scope>test</scope>
 		</dependency>
 		
@@ -133,12 +129,12 @@
 		</dependency>
 		<dependency>
 			<groupId>org.testcontainers</groupId>
-			<artifactId>junit-jupiter</artifactId>
+			<artifactId>testcontainers-junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.testcontainers</groupId>
-			<artifactId>postgresql</artifactId>
+			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
 
@@ -171,7 +167,7 @@
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>2.10.1</version>
+			<version>3.3.0</version>
 		</dependency>
 	</dependencies>
 
