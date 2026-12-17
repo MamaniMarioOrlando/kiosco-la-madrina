@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MamaniMarioOrlando/kiosco-la-madrina/actions/workflows/ci.yml/badge.svg)](https://github.com/MamaniMarioOrlando/kiosco-la-madrina/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot 3.4](https://img.shields.io/badge/Spring%20Boot-3.4-6DB33F)
+![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -63,7 +63,7 @@ The interesting part of this project is not the CRUD but the problems that show 
 ```mermaid
 flowchart LR
     Browser["Browser<br/>(kiosk PC)"] -->|"same origin /api"| Vercel["Next.js 16 frontend<br/>+ API proxy<br/>Vercel"]
-    Vercel -->|"REST + JWT<br/>+ proxy secret"| Railway["Spring Boot 3 API<br/>Railway (Docker)"]
+    Vercel -->|"REST + JWT<br/>+ proxy secret"| Railway["Spring Boot 4 API<br/>Railway (Docker)"]
     Railway -->|"JPA + Flyway"| Neon[("PostgreSQL<br/>Neon")]
 ```
 
@@ -73,10 +73,10 @@ consistent and snapshots the unit price).
 
 | | |
 |---|---|
-| **Backend** | Java 21, Spring Boot 3.4, Spring Security, JWT (jjwt), Spring Data JPA, Flyway, MapStruct, Lombok, Bucket4j + Caffeine |
+| **Backend** | Java 21, Spring Boot 4.2, Spring Security, JWT (jjwt), Spring Data JPA, Flyway, MapStruct, Lombok, Bucket4j + Caffeine |
 | **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Axios, Sonner |
 | **Database** | PostgreSQL 16 (local) / 17 (Neon) |
-| **Testing** | JUnit 5, Mockito, MockMvc, Testcontainers, Vitest, Playwright |
+| **Testing** | JUnit 6, Mockito, MockMvc, Testcontainers, Vitest, Playwright |
 | **CI/CD** | GitHub Actions on every pull request, required to pass before merging; Vercel and Railway deploy `main` |
 
 ## Testing
