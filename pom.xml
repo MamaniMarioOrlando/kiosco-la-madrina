@@ -69,7 +69,14 @@
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
 		</dependency>
-		
+
+		<!-- Health check para Railway (/actuator/health). Solo se publica ese endpoint, sin detalles:
+		     ver "management" en application.yaml. Lo vigila HealthCheckIntegrationTest. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- Rate Limiting (Proteccion DDoS) -->
 		<!-- Cache acotada para los baldes de rate limiting (versión gestionada por Spring Boot) -->
 		<dependency>
