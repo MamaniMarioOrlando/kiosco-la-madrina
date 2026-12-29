@@ -12,8 +12,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Mínimo privilegio: solo el login es público. Cualquier otra ruta de la API exige token,
- * incluso las que todavía no existen, para que un endpoint nuevo nunca quede abierto por accidente.
+ * Mínimo privilegio: solo el login es público (y el health check, ver HealthCheckIntegrationTest).
+ * Cualquier otra ruta de la API exige token, incluso las que todavía no existen, para que un endpoint nuevo
+ * nunca quede abierto por accidente.
  */
 @ActiveProfiles("test")
 class PublicEndpointsIntegrationTest extends AbstractIntegrationTest {

@@ -47,6 +47,25 @@ server:
   # a través de su proxy, y el proxy reemplaza X-Forwarded-For con la IP real (descarta lo que mande el cliente).
   # Diagnóstico: LOGGING_LEVEL_KIOSCO_CLIENTIP=DEBUG muestra qué IP ve la app (ClientIpLoggingFilter).
 
+# Actuator: solo el health check que consulta Railway tras cada deploy. Se declara explícito (aunque "health"
+# es el default) para que nadie sume endpoints sin verlo: env, configprops o heapdump muestran los secretos.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      # Sin la página /actuator que lista los endpoints disponibles.
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      # Solo {"status":"UP"}: los detalles (base de datos, disco, versiones) le dan pistas a un atacante.
+      show-details: never
+      show-components: never
+      # Sin los grupos liveness/readiness (probes de Kubernetes): Railway no los usa.
+      probes:
+        enabled: false
+
 # La documentación interactiva de la API (Swagger) es un mapa completo de rutas y campos:
 # solo se publica en desarrollo.
 springdoc:
